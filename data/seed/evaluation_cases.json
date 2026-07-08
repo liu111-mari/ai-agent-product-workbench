@@ -1,0 +1,14 @@
+[
+  {
+    "case_id": "case-001",
+    "title": "Coupon error copy",
+    "input_text": "Buyers say expired coupon error copy is unclear during checkout.",
+    "expected_focus": "Classify as experience optimization, retrieve coupon API, identify boundary tests."
+  },
+  {
+    "case_id": "case-002",
+    "title": "Campaign conversion dashboard",
+    "input_text": "Operations needs daily conversion rate by traffic source for campaign review.",
+    "expected_focus": "Classify as data request, retrieve metric definition, flag metric-definition risk."
+  }
+]
