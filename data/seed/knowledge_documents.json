@@ -1,0 +1,32 @@
+[
+  {
+    "document_id": "doc-prd-coupon-v1",
+    "title": "Coupon Error Copy Optimization PRD",
+    "doc_type": "prd",
+    "content": "Previous checkout PRD improved expired coupon and limit reached copy. Key risk was inconsistent backend error code mapping."
+  },
+  {
+    "document_id": "doc-api-coupon",
+    "title": "Coupon Validation API",
+    "doc_type": "api",
+    "content": "POST /coupons/validate returns COUPON_EXPIRED, COUPON_LIMIT_REACHED, and COUPON_NOT_ELIGIBLE during checkout coupon validation."
+  },
+  {
+    "document_id": "doc-metric-conversion",
+    "title": "Checkout Conversion Metric",
+    "doc_type": "metric",
+    "content": "Checkout conversion rate equals paid orders divided by checkout page visits. Coupon retry rate measures repeated coupon submissions after an error."
+  },
+  {
+    "document_id": "doc-postmortem-coupon",
+    "title": "Coupon Launch Postmortem",
+    "doc_type": "postmortem",
+    "content": "A prior coupon launch missed boundary tests for expired coupons and new-user-only coupons, causing support tickets to increase."
+  },
+  {
+    "document_id": "doc-faq-agent-eval",
+    "title": "Agent Evaluation FAQ",
+    "doc_type": "faq",
+    "content": "Agent outputs are scored by requirement understanding, retrieval relevance, task decomposition, risk identification, test-case completeness, and PRD usefulness."
+  }
+]
