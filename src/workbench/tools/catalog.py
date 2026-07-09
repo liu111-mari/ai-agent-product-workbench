@@ -21,9 +21,19 @@ class WorkbenchTools:
         return self._search(query, "postmortem", "search_postmortems")
 
     def generate_test_cases(self, scenario: str, risks: list[str]) -> tuple[Artifact, ToolCall]:
-        risk_lines = "\n".join(f"- Verify {risk.lower()}." for risk in risks)
-        content = f"## Test Cases for {scenario}\n- Happy path for {scenario}.\n- Empty or invalid input.\n{risk_lines}"
-        artifact = Artifact(kind="test_cases", title=f"{scenario.title()} Test Cases", content=content)
+        risk_lines = "\n".join(f"- 验证：{risk}" for risk in risks)
+        content = (
+            f"## {scenario}测试用例\n"
+            f"- 正常流程：用户完成{scenario}。\n"
+            "- 异常流程：输入为空、格式错误或依赖失败。\n"
+            "- 边界流程：重复提交、权限不足和超时。\n"
+            f"{risk_lines}"
+        )
+        artifact = Artifact(
+            kind="test_cases",
+            title=f"{scenario}测试用例",
+            content=content,
+        )
         return artifact, ToolCall(
             tool_name="generate_test_cases",
             input_summary=scenario,
@@ -32,8 +42,20 @@ class WorkbenchTools:
         )
 
     def generate_prd_draft(self, title: str, scenario: str, metric: str) -> tuple[Artifact, ToolCall]:
-        content = f"# {title}\n\n## Scenario\n{scenario}\n\n## Success Metric\n{metric}\n\n## Acceptance\n- Product, engineering, and QA tasks are reviewed."
-        artifact = Artifact(kind="prd_draft", title=f"{title} PRD Draft", content=content)
+        content = (
+            f"# {title}\n\n"
+            "## 使用场景\n"
+            f"{scenario}\n\n"
+            "## 成功指标\n"
+            f"{metric}\n\n"
+            "## 验收要求\n"
+            "- 产品、研发和测试共同评审任务、风险与验收条件。"
+        )
+        artifact = Artifact(
+            kind="prd_draft",
+            title=f"{title} PRD 草稿",
+            content=content,
+        )
         return artifact, ToolCall(
             tool_name="generate_prd_draft",
             input_summary=title,
@@ -42,8 +64,13 @@ class WorkbenchTools:
         )
 
     def generate_weekly_summary(self, title: str, risks: list[str]) -> tuple[Artifact, ToolCall]:
-        content = f"## Weekly Summary\n- Requirement: {title}\n- Main risks: {', '.join(risks) if risks else 'No critical risk found'}"
-        artifact = Artifact(kind="weekly_summary", title=f"{title} Weekly Summary", content=content)
+        risk_text = "；".join(risks) if risks else "暂未发现关键风险"
+        content = f"## 项目周报\n- 当前需求：{title}\n- 主要风险：{risk_text}"
+        artifact = Artifact(
+            kind="weekly_summary",
+            title=f"{title}项目周报",
+            content=content,
+        )
         return artifact, ToolCall(
             tool_name="generate_weekly_summary",
             input_summary=title,
@@ -56,6 +83,6 @@ class WorkbenchTools:
         return results, ToolCall(
             tool_name=tool_name,
             input_summary=query[:120],
-            output_summary=f"{len(results)} {doc_type} documents found",
+            output_summary=f"找到 {len(results)} 篇 {doc_type} 文档",
             status="success",
         )
