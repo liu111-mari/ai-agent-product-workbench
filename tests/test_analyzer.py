@@ -73,6 +73,28 @@ def test_mock_analyzer_understands_chinese_and_returns_evidence():
     assert analysis.evidence_spans[0].quote in requirement.content
 
 
+def test_mock_analyzer_returns_evidence_for_uploaded_sources():
+    requirement = RequirementInput(
+        title="多来源需求整理",
+        source_type="user_feedback",
+        content="运营人员希望自动整理需求。",
+        source_documents=[
+            SourceDocument(
+                filename="feedback.md",
+                source_type="user_feedback",
+                content="每天手动合并需求平均耗时两小时。",
+            )
+        ],
+    )
+
+    analysis = RequirementAnalyzer(MockLLMProvider()).analyze(requirement)
+
+    assert {item.source_name for item in analysis.evidence_spans} == {
+        "用户直接输入",
+        "feedback.md",
+    }
+
+
 def test_analyzer_includes_uploaded_sources_in_prompt():
     provider = RecordingProvider()
     analyzer = RequirementAnalyzer(provider)

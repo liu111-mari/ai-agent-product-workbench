@@ -24,14 +24,21 @@ class MockLLMProvider:
                 flags=re.DOTALL,
             )
         )
-        source_name, source_text = next(
-            iter(sources.items()),
-            ("用户直接输入", prompt),
-        )
-        compact_source = " ".join(source_text.split()).strip()
+        if not sources:
+            sources = {"用户直接输入": prompt}
+        source_excerpts = {
+            name: source.strip()[:80]
+            for name, source in sources.items()
+        }
+        compact_sources = {
+            name: " ".join(source.split()).strip()
+            for name, source in sources.items()
+        }
         title_match = re.search(r"需求标题：(.*)", prompt)
         title = title_match.group(1).strip() if title_match else ""
-        normalized = f"{title}\n{compact_source}".lower()
+        normalized = (
+            f"{title}\n{' '.join(compact_sources.values())}"
+        ).lower()
 
         if any(keyword in normalized for keyword in ("报错", "崩溃", "bug")):
             category = "bug_fix"
@@ -49,18 +56,18 @@ class MockLLMProvider:
         else:
             category = "new_feature"
 
-        if "运营" in prompt:
+        if "运营" in normalized:
             user_role = "运营人员"
-        elif "测试" in prompt or "QA" in prompt:
+        elif "测试" in normalized or "qa" in normalized:
             user_role = "测试工程师"
-        elif "研发" in prompt or "开发" in prompt:
+        elif "研发" in normalized or "开发" in normalized:
             user_role = "研发工程师"
         else:
             user_role = "产品经理"
 
-        if "接口" in prompt and "风险" in prompt:
+        if "接口" in normalized and "风险" in normalized:
             scenario = "接口风险识别"
-        elif "需求" in prompt:
+        elif "需求" in normalized:
             scenario = "需求材料整理"
         else:
             scenario = "产品需求分析"
@@ -82,8 +89,9 @@ class MockLLMProvider:
                 {
                     "field_name": "pain_point",
                     "source_name": source_name,
-                    "quote": compact_source[:80],
+                    "quote": source_excerpts[source_name],
                 }
+                for source_name in compact_sources
             ],
             "inference_notes": ["优先级需要结合业务影响进一步确认"],
             "analysis_mode": "mock",
