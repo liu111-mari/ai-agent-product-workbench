@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from workbench.core.models import RequirementInput
+from workbench.core.models import EvidenceSpan, RequirementInput, SourceDocument
 from workbench.core.models import (
     Artifact,
     EvaluationScore,
@@ -24,7 +24,39 @@ def test_requirement_input_requires_title_and_content():
     assert "coupon" in item.content
 
 
+def test_requirement_input_accepts_uploaded_documents_without_pasted_text():
+    document = SourceDocument(
+        filename="feedback.md",
+        source_type="user_feedback",
+        content="运营人员反馈需求整理耗时较长。",
+    )
+
+    item = RequirementInput(
+        title="需求整理助手",
+        source_type="user_feedback",
+        content="",
+        source_documents=[document],
+    )
+
+    assert item.source_documents[0].filename == "feedback.md"
+    assert "运营人员" in item.combined_content
+
+
+def test_requirement_input_rejects_empty_text_and_empty_documents():
+    with pytest.raises(ValidationError):
+        RequirementInput(
+            title="空需求",
+            source_type="user_feedback",
+            content="",
+        )
+
+
 def test_requirement_analysis_contains_interview_relevant_fields():
+    evidence = EvidenceSpan(
+        field_name="user_role",
+        source_name="用户直接输入",
+        quote="buyer",
+    )
     analysis = RequirementAnalysis(
         category="experience_optimization",
         user_role="buyer",
@@ -34,10 +66,16 @@ def test_requirement_analysis_contains_interview_relevant_fields():
         success_metric="coupon retry rate decreases",
         acceptance_criteria=["Show actionable coupon error message"],
         open_questions=["Which coupon error codes are most common?"],
+        confidence=0.86,
+        evidence_spans=[evidence],
+        inference_notes=["Metric baseline needs confirmation."],
+        analysis_mode="mock",
     )
 
     assert analysis.category == "experience_optimization"
     assert analysis.acceptance_criteria == ["Show actionable coupon error message"]
+    assert analysis.confidence == 0.86
+    assert analysis.analysis_mode == "mock"
 
 
 def test_evaluation_score_rejects_score_outside_one_to_five():
