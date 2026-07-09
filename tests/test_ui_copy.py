@@ -18,9 +18,9 @@ def test_home_exposes_chinese_mode_and_file_controls():
 
 def test_supporting_streamlit_pages_have_chinese_titles():
     expected = {
-        "1_Knowledge_Base.py": "知识库",
-        "2_Evaluation.py": "Agent 评测",
-        "3_Reports.py": "项目报告",
+        "1_知识库.py": "知识库",
+        "2_Agent_评测.py": "Agent 评测",
+        "3_项目报告.py": "项目报告",
     }
     for filename, title in expected.items():
         source = (ROOT / "app" / "pages" / filename).read_text(encoding="utf-8")
