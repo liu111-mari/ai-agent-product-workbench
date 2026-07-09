@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+import re
 from typing import Protocol
 
 import requests
@@ -13,18 +15,78 @@ class LLMProvider(Protocol):
 
 class MockLLMProvider:
     def complete(self, prompt: str) -> str:
-        lower = prompt.lower()
-        if "conversion" in lower or "dashboard" in lower or "metric" in lower:
-            return "data_request"
-        if "permission" in lower or "compliance" in lower or "risk" in lower:
-            return "risk_or_compliance"
-        if "campaign" in lower or "operation" in lower:
-            return "operations_campaign"
-        if "bug" in lower or "crash" in lower:
-            return "bug_fix"
-        if "optimize" in lower or "unclear" in lower or "slow" in lower:
-            return "experience_optimization"
-        return "new_feature"
+        sources = dict(
+            re.findall(
+                r"\[来源: (.+?)\]\n(.*?)(?=\n\n\[来源: |\Z)",
+                prompt,
+                flags=re.DOTALL,
+            )
+        )
+        source_name, source_text = next(
+            iter(sources.items()),
+            ("用户直接输入", prompt),
+        )
+        compact_source = " ".join(source_text.split()).strip()
+        title_match = re.search(r"需求标题：(.*)", prompt)
+        title = title_match.group(1).strip() if title_match else ""
+        normalized = f"{title}\n{compact_source}".lower()
+
+        if any(keyword in normalized for keyword in ("报错", "崩溃", "bug")):
+            category = "bug_fix"
+        elif any(
+            keyword in normalized
+            for keyword in ("希望", "新增", "支持", "上传", "自动生成")
+        ):
+            category = "new_feature"
+        elif any(keyword in normalized for keyword in ("指标", "看板", "数据分析")):
+            category = "data_request"
+        elif any(keyword in normalized for keyword in ("权限", "合规", "风险")):
+            category = "risk_or_compliance"
+        elif any(keyword in normalized for keyword in ("优化", "不清晰", "耗时")):
+            category = "experience_optimization"
+        else:
+            category = "new_feature"
+
+        if "运营" in prompt:
+            user_role = "运营人员"
+        elif "测试" in prompt or "QA" in prompt:
+            user_role = "测试工程师"
+        elif "研发" in prompt or "开发" in prompt:
+            user_role = "研发工程师"
+        else:
+            user_role = "产品经理"
+
+        if "接口" in prompt and "风险" in prompt:
+            scenario = "接口风险识别"
+        elif "需求" in prompt:
+            scenario = "需求材料整理"
+        else:
+            scenario = "产品需求分析"
+
+        payload = {
+            "category": category,
+            "user_role": user_role,
+            "scenario": scenario,
+            "pain_point": "需求信息分散，人工整理和判断成本较高。",
+            "expected_outcome": "缩短需求分析时间，并提升交付信息的完整性。",
+            "success_metric": "需求分析平均耗时下降",
+            "acceptance_criteria": [
+                "输出结构化需求分析",
+                "给出可追溯的原文证据",
+            ],
+            "open_questions": ["业务影响范围和上线时限是什么？"],
+            "confidence": 0.82,
+            "evidence_spans": [
+                {
+                    "field_name": "pain_point",
+                    "source_name": source_name,
+                    "quote": compact_source[:80],
+                }
+            ],
+            "inference_notes": ["优先级需要结合业务影响进一步确认"],
+            "analysis_mode": "mock",
+        }
+        return json.dumps(payload, ensure_ascii=False)
 
 
 class OpenAICompatibleProvider:
