@@ -7,6 +7,8 @@ from typing import Protocol
 
 import requests
 
+from workbench.exceptions import ProviderError
+
 
 class LLMProvider(Protocol):
     def complete(self, prompt: str) -> str:
@@ -90,24 +92,35 @@ class MockLLMProvider:
 
 
 class OpenAICompatibleProvider:
-    def __init__(self, model: str = "gpt-4o-mini") -> None:
-        self.model = model
+    def __init__(self, model: str | None = None) -> None:
+        self.model = model or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
         self.api_key = os.getenv("OPENAI_API_KEY", "")
         self.base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
     def complete(self, prompt: str) -> str:
         if not self.api_key:
-            raise RuntimeError("OPENAI_API_KEY is required for OpenAICompatibleProvider.")
-        response = requests.post(
-            f"{self.base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
-                "model": self.model,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.1,
-            },
-            timeout=30,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        return payload["choices"][0]["message"]["content"]
+            raise ProviderError("真实模型模式需要设置 OPENAI_API_KEY")
+        try:
+            response = requests.post(
+                f"{self.base_url.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.1,
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            content = payload["choices"][0]["message"]["content"]
+        except requests.Timeout as exc:
+            raise ProviderError("真实模型请求超时，请稍后重试") from exc
+        except requests.RequestException as exc:
+            raise ProviderError("真实模型请求失败，请检查地址、模型和网络") from exc
+        except (IndexError, KeyError, TypeError, ValueError) as exc:
+            raise ProviderError("真实模型响应结构不符合预期") from exc
+
+        if not isinstance(content, str) or not content.strip():
+            raise ProviderError("真实模型返回了空内容")
+        return content
