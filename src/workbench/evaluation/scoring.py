@@ -14,6 +14,15 @@ BAD_CASE_LABELS = [
     "weak_success_metric",
     "unsupported_assumption",
 ]
+BAD_CASE_LABEL_NAMES = {
+    "retrieval_miss": "检索遗漏",
+    "wrong_requirement_classification": "需求分类错误",
+    "hallucinated_interface": "接口幻觉",
+    "missing_boundary_case": "遗漏边界场景",
+    "overly_coarse_task_breakdown": "任务拆解过粗",
+    "weak_success_metric": "成功指标薄弱",
+    "unsupported_assumption": "无依据假设",
+}
 
 
 def summarize_scores(scores: list[EvaluationScore]) -> dict[str, object]:

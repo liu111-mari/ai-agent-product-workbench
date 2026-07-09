@@ -9,7 +9,11 @@ from workbench.core.models import RetrievedDocument
 class LocalTfidfRetriever:
     def __init__(self, documents: list[dict[str, str]]) -> None:
         self.documents = documents
-        self.vectorizer = TfidfVectorizer(stop_words="english")
+        self.vectorizer = TfidfVectorizer(
+            analyzer="char_wb",
+            ngram_range=(2, 4),
+            lowercase=True,
+        )
         self.matrix = self.vectorizer.fit_transform([doc["content"] for doc in documents])
 
     def search(self, query: str, top_k: int = 3, doc_type: str | None = None) -> list[RetrievedDocument]:

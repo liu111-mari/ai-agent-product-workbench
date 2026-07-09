@@ -12,7 +12,10 @@ class ProductWorkbenchWorkflow:
 
     def run(self, requirement: RequirementInput) -> WorkflowResult:
         analysis = self.analyzer.analyze(requirement)
-        query = f"{requirement.title} {requirement.content} {analysis.scenario} {analysis.success_metric}"
+        query = (
+            f"{requirement.title} {requirement.combined_content} "
+            f"{analysis.scenario} {analysis.success_metric}"
+        )
 
         prd_docs, prd_call = self.tools.search_historical_requirements(query)
         api_docs, api_call = self.tools.search_api_documents(query)
@@ -20,23 +23,29 @@ class ProductWorkbenchWorkflow:
         postmortem_docs, postmortem_call = self.tools.search_postmortems(query)
         retrieved_documents = prd_docs + api_docs + metric_docs + postmortem_docs
 
-        risks = [
-            "Data metric definition must be confirmed before launch",
-            "Backend interface error codes must match frontend copy",
-            "Boundary cases from historical postmortems must be covered",
-        ]
+        risks = [f"需确认指标基线与统计口径：{analysis.success_metric}"]
+        if any(
+            document.source_type == "api_document"
+            for document in requirement.source_documents
+        ):
+            risks.append("需核对接口字段、错误码和前后端提示的一致性")
+        else:
+            risks.append("尚未提供接口文档，研发拆解前需确认接口依赖")
+        if analysis.open_questions:
+            risks.append(f"待澄清问题：{analysis.open_questions[0]}")
+
         task_breakdown = TaskBreakdown(
             product_tasks=[
-                f"Clarify {analysis.user_role} scenario and success metric",
-                "Confirm acceptance criteria with engineering and QA",
+                f"确认{analysis.user_role}在“{analysis.scenario}”中的目标与范围",
+                f"确认成功指标及验收条件：{analysis.success_metric}",
             ],
             engineering_tasks=[
-                "Map related API behavior to the requirement",
-                "Expose traceable status and error states for QA",
+                "梳理相关接口、依赖系统和异常状态",
+                "记录可供测试验证的状态、错误码和日志",
             ],
             qa_tasks=[
-                f"Test happy path and failure path for {analysis.scenario}",
-                "Verify historical boundary cases from retrieved postmortems",
+                f"覆盖“{analysis.scenario}”的正常、异常和边界流程",
+                "验证历史事故和接口异常场景",
             ],
             risks=risks,
         )

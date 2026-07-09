@@ -23,3 +23,27 @@ def test_retriever_returns_coupon_api_for_checkout_coupon_query():
     assert results[0].document_id == "doc-api-coupon"
     assert results[0].doc_type == "api"
     assert results[0].score > 0
+
+
+def test_retriever_matches_chinese_requirement_text():
+    documents = [
+        {
+            "document_id": "doc-api-requirement",
+            "title": "需求创建接口",
+            "doc_type": "api",
+            "content": "创建需求接口会校验来源类型，并返回 INVALID_SOURCE 错误码。",
+        },
+        {
+            "document_id": "doc-metric-campaign",
+            "title": "活动转化指标",
+            "doc_type": "metric",
+            "content": "活动转化率等于支付用户数除以访问用户数。",
+        },
+    ]
+
+    results = LocalTfidfRetriever(documents).search(
+        "需求来源错误码",
+        top_k=1,
+    )
+
+    assert results[0].document_id == "doc-api-requirement"
