@@ -25,7 +25,7 @@ python scripts/seed_data.py
 ## 启动
 
 ```powershell
-streamlit run app/Home.py
+streamlit run app/产品工作台.py
 ```
 
 打开 `http://localhost:8501`。
@@ -43,7 +43,7 @@ streamlit run app/Home.py
 $env:OPENAI_API_KEY="..."
 $env:OPENAI_BASE_URL="https://api.openai.com/v1"
 $env:OPENAI_MODEL="gpt-4o-mini"
-streamlit run app/Home.py
+streamlit run app/产品工作台.py
 ```
 
 真实模型模式缺少密钥或调用失败时会明确报错，不会静默切换到 Mock。

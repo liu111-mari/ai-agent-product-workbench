@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_home_exposes_chinese_mode_and_file_controls():
-    source = (ROOT / "app" / "Home.py").read_text(encoding="utf-8")
+    source = (ROOT / "app" / "产品工作台.py").read_text(encoding="utf-8")
 
     assert 'st.title("AI Agent 产品研发工作台")' in source
     assert "st.file_uploader" in source
