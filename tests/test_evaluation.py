@@ -1,5 +1,9 @@
 from workbench.core.models import EvaluationScore
-from workbench.evaluation.scoring import BAD_CASE_LABELS, summarize_scores
+from workbench.evaluation.scoring import (
+    BAD_CASE_LABEL_NAMES,
+    BAD_CASE_LABELS,
+    summarize_scores,
+)
 
 
 def test_summarize_scores_returns_average_and_bad_case_counts():
@@ -36,3 +40,8 @@ def test_summarize_scores_returns_average_and_bad_case_counts():
     assert summary["average_score"] == 3.83
     assert summary["bad_case_counts"]["weak_success_metric"] == 1
     assert "hallucinated_interface" in BAD_CASE_LABELS
+
+
+def test_all_bad_case_labels_have_chinese_names():
+    assert set(BAD_CASE_LABEL_NAMES) == set(BAD_CASE_LABELS)
+    assert BAD_CASE_LABEL_NAMES["hallucinated_interface"] == "接口幻觉"
