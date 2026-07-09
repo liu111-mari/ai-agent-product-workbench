@@ -1,14 +1,14 @@
 [
   {
     "case_id": "case-001",
-    "title": "Coupon error copy",
-    "input_text": "Buyers say expired coupon error copy is unclear during checkout.",
-    "expected_focus": "Classify as experience optimization, retrieve coupon API, identify boundary tests."
+    "title": "多来源需求整理",
+    "input_text": "运营人员每天需要合并多份用户反馈，希望自动生成结构化需求卡。",
+    "expected_focus": "识别运营角色和需求整理场景，提出耗时基线问题，并引用用户反馈。"
   },
   {
     "case_id": "case-002",
-    "title": "Campaign conversion dashboard",
-    "input_text": "Operations needs daily conversion rate by traffic source for campaign review.",
-    "expected_focus": "Classify as data request, retrieve metric definition, flag metric-definition risk."
+    "title": "接口错误码风险",
+    "input_text": "需求涉及创建接口，需要核对 INVALID_SOURCE 和 EMPTY_CONTENT 错误码。",
+    "expected_focus": "检索接口文档，识别错误码一致性风险，并生成异常与边界测试。"
   }
 ]

@@ -1,32 +1,32 @@
 [
   {
-    "document_id": "doc-prd-coupon-v1",
-    "title": "Coupon Error Copy Optimization PRD",
+    "document_id": "doc-prd-requirement-intake",
+    "title": "需求收集与结构化 PRD",
     "doc_type": "prd",
-    "content": "Previous checkout PRD improved expired coupon and limit reached copy. Key risk was inconsistent backend error code mapping."
+    "content": "历史方案将用户反馈按角色、场景、痛点和目标拆分。主要风险是来源混杂、重复反馈和验收口径不清。"
   },
   {
-    "document_id": "doc-api-coupon",
-    "title": "Coupon Validation API",
+    "document_id": "doc-api-requirement",
+    "title": "需求创建接口",
     "doc_type": "api",
-    "content": "POST /coupons/validate returns COUPON_EXPIRED, COUPON_LIMIT_REACHED, and COUPON_NOT_ELIGIBLE during checkout coupon validation."
+    "content": "POST /requirements 创建需求，来源类型不合法时返回 INVALID_SOURCE，正文为空时返回 EMPTY_CONTENT。"
   },
   {
-    "document_id": "doc-metric-conversion",
-    "title": "Checkout Conversion Metric",
+    "document_id": "doc-metric-efficiency",
+    "title": "需求整理效率指标",
     "doc_type": "metric",
-    "content": "Checkout conversion rate equals paid orders divided by checkout page visits. Coupon retry rate measures repeated coupon submissions after an error."
+    "content": "需求整理平均耗时等于需求从录入到完成结构化评审的总时长。一次通过率用于衡量需求卡无需返工的比例。"
   },
   {
-    "document_id": "doc-postmortem-coupon",
-    "title": "Coupon Launch Postmortem",
+    "document_id": "doc-postmortem-requirement",
+    "title": "需求助手上线复盘",
     "doc_type": "postmortem",
-    "content": "A prior coupon launch missed boundary tests for expired coupons and new-user-only coupons, causing support tickets to increase."
+    "content": "历史版本未区分接口事实和模型推断，导致生成了不存在的错误码。修复要求所有接口结论绑定来源证据。"
   },
   {
-    "document_id": "doc-faq-agent-eval",
-    "title": "Agent Evaluation FAQ",
+    "document_id": "doc-faq-agent-evaluation",
+    "title": "Agent 评测 FAQ",
     "doc_type": "faq",
-    "content": "Agent outputs are scored by requirement understanding, retrieval relevance, task decomposition, risk identification, test-case completeness, and PRD usefulness."
+    "content": "评测维度包括需求理解、检索相关性、任务拆解、风险识别、测试完整性、引用正确性和 PRD 可用性。"
   }
 ]
